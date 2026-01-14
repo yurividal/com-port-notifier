@@ -1,0 +1,10 @@
+# PowerShell logs
+*.log
+
+# Windows temp files
+Thumbs.db
+Desktop.ini
+
+# Backup files
+*-backup.ps1
+*.bak
