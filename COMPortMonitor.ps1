@@ -106,8 +106,8 @@ function Get-COMPortFromDevice {
 Write-Log "=== COM Port Monitor Started ==="
 Write-Log "Monitoring for USB serial device connections..."
 
-# Register WMI event for new PnP devices
-$query = "SELECT * FROM __InstanceCreationEvent WITHIN 2 WHERE TargetInstance ISA 'Win32_PnPEntity'"
+# Register WMI event for new PnP devices with a 1-second interval for faster response
+$query = "SELECT * FROM __InstanceCreationEvent WITHIN 1 WHERE TargetInstance ISA 'Win32_PnPEntity'"
 
 try {
     Register-WmiEvent -Query $query -SourceIdentifier "USBDeviceArrival" -Action {
@@ -201,7 +201,7 @@ try {
     
     # Keep the script running
     while ($true) {
-        Start-Sleep -Seconds 10
+        Start-Sleep -Seconds 30
     }
 }
 catch {

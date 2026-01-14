@@ -21,10 +21,14 @@ if ($existingTask) {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
 }
 
+# Automatically detect current user
+$CurrentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+Write-Host "Configuring for user: $CurrentUser"
+
 # Run as the current user at logon to ensure notifications work
 $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-WindowStyle Hidden -ExecutionPolicy Bypass -File `"$MonitorScript`""
 $triggerLogon = New-ScheduledTaskTrigger -AtLogOn
-$principal = New-ScheduledTaskPrincipal -LogonType Interactive -RunLevel Highest
+$principal = New-ScheduledTaskPrincipal -UserId $CurrentUser -LogonType Interactive -RunLevel Highest
 
 # Task settings
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit (New-TimeSpan -Days 365)
@@ -33,7 +37,6 @@ Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $triggerLogo
 
 Write-Host "Task created successfully"
 
-# Note: Since it's an interactive task, it's better to tell the user to logout/login or start it manually in their session
 Write-Host "Starting COM Port Monitor in your session..."
 Start-ScheduledTask -TaskName $TaskName
 
